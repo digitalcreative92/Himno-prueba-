@@ -12,13 +12,13 @@ jobs:
       - name: Descargar repositorio
         uses: actions/checkout@v4
 
-      - name: Preparar proyecto (acepta archivos sueltos o un .zip subido al repositorio)
+      - name: Preparar proyecto
         run: |
           if [ -f settings.gradle ]; then
             echo "DIR=." >> "$GITHUB_ENV"
           else
             Z=$(ls *.zip 2>/dev/null | head -1)
-            if [ -z "$Z" ]; then echo "No se encontro settings.gradle ni un archivo .zip en la raiz del repositorio"; exit 1; fi
+            if [ -z "$Z" ]; then echo "No se encontro settings.gradle ni un .zip en la raiz"; exit 1; fi
             mkdir -p _proj
             unzip -q -o "$Z" -d _proj
             S=$(find _proj -name settings.gradle | head -1)
@@ -31,8 +31,8 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Aceptar licencias del SDK de Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - name: Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
